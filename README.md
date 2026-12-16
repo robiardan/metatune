@@ -1,46 +1,46 @@
-# Tuning Metaheuristik untuk Peramalan Volatilitas: Rata-rata Setelan Terbaik dari Beberapa Pencarian
+# Metaheuristic Tuning for Volatility Forecasting: Averaging the Best Configurations from Multiple Searches
 
-Kode dan data untuk eksperimen tuning hyperparameter LSTM/GRU dengan metaheuristik (PSO, DE, GA, GWO, WOA) untuk meramalkan log volatilitas realisasi 5 hari ke depan pada 9 aset keuangan.
+Code and data for experiments on tuning LSTM/GRU hyperparameters with metaheuristics (PSO, DE, GA, GWO, WOA) to forecast the 5-day-ahead log realized volatility of 9 financial assets.
 
-Tiga cara memakai hasil pencarian dibandingkan pada budget yang sama (budget = jumlah pelatihan model selama pencarian):
+Three ways of using the search results are compared under the same budget (budget = number of model trainings during the search):
 
-| Cara | Keterangan |
+| Approach | Description |
 |---|---|
-| Satu pemenang | 1 optimizer, setelan dengan skor validasi terbaik |
-| Rata-rata 5 terbaik | 1 optimizer, rata-rata ramalan dari 5 setelan terbaik |
-| Metode usulan | 1 optimizer dijalankan 5 kali dengan seed berbeda (budget dibagi 5), rata-rata ramalan dari 5 setelan terbaik tiap pencarian |
+| Single winner | 1 optimizer, the configuration with the best validation score |
+| Mean of top 5 | 1 optimizer, average forecast of the 5 best configurations |
+| Proposed method | 1 optimizer run 5 times with different seeds (budget split by 5), average forecast of the 5 best configurations from each search |
 
-## Isi repositori
+## Repository contents
 
-| File | Isi |
+| File | Contents |
 |---|---|
-| `01_budget_40_120.ipynb` | Variasi budget (40, 120), gabungan beberapa optimizer, kontrol multi-start, stabilitas antar seed |
-| `02_budget_240_konvergensi.ipynb` | Budget 240 dan kurva konvergensi pencarian |
-| `03_ablasi_validasi_ukuran_ensemble.ipynb` | Ablasi: pemecahan pencarian, periode validasi berbeda vs sama, ukuran ensemble |
-| `04_pembanding_gru_var.ipynb` | Pembanding HAR-RV dan GARCH(1,1), model GRU, backtest Value at Risk, uji Ljung-Box |
-| `data/data_keuangan.xlsx` | Harga penutupan harian 9 aset, satu sheet per aset |
-| `results/` | Hasil dalam bentuk CSV |
+| `01_budget_40_120.ipynb` | Budget variation (40, 120), combinations of several optimizers, multi-start control, stability across seeds |
+| `02_budget_240_convergence.ipynb` | Budget 240 and search convergence curves |
+| `03_ablation_validation_ensemble_size.ipynb` | Ablation: search splitting, different vs. same validation periods, ensemble size |
+| `04_benchmarks_gru_var.ipynb` | HAR-RV and GARCH(1,1) benchmarks, GRU model, Value at Risk backtest, Ljung-Box test |
+| `data/financial_data.xlsx` | Daily closing prices of the 9 assets, one sheet per asset |
+| `results/` | Results as CSV files (created when the notebooks are run) |
 
 ## Data
 
-Sembilan aset: IHSG, S&P 500, Bitcoin, emas, minyak Brent, TLT, USD/IDR, EUR/USD, dan VIX. Data harian 2010 sampai Oktober 2026 (kolom `Date` dan `Close`). Sumber data: _(lengkapi)_.
+Nine assets: IHSG (Jakarta Composite Index), S&P 500, Bitcoin, gold, Brent crude oil, TLT, USD/IDR, EUR/USD, and VIX. Daily data from 2010 to October 2026 (columns `Date` and `Close`). Data source: _(to be completed)_.
 
-Pembagian data berurutan waktu, dengan jeda 5 hari antar bagian:
-- Notebook 01–02: train 60% | validasi 15% | validasi cadangan 10% (tidak dipakai) | test 15%
-- Notebook 03–04: train 60% | validasi 25% | test 15%
+The data are split chronologically, with a 5-day gap between segments:
+- Notebooks 01–02: train 60% | validation 15% | reserve validation 10% (unused) | test 15%
+- Notebooks 03–04: train 60% | validation 25% | test 15%
 
-## Cara menjalankan
+## How to run
 
-1. Pasang paket: `pip install -r requirements.txt` (atau jalankan bagian 0 di tiap notebook). GPU opsional.
-2. Jalankan notebook dari folder utama repositori ini, dengan urutan:
-   - **01 lalu 02.** Keduanya memakai cache `cache/` yang sama.
-   - **03 lalu 04.** Notebook 04 memakai cache LSTM `cache_mw/` dari notebook 03, sehingga hasil LSTM tidak perlu dilatih ulang dan identik dengan notebook 03.
-3. Setiap notebook menampilkan estimasi waktu sebelum eksperimen dimulai. Kalau proses terhenti, jalankan ulang; job yang sudah selesai dilewati.
-4. Untuk uji cepat (2 aset, 1 seed, budget kecil), ubah `PILOT = False` menjadi `PILOT = True` di bagian Jalankan eksperimen.
+1. Install the packages: `pip install -r requirements.txt` (or run section 0 of each notebook). A GPU is optional.
+2. Run the notebooks from the root folder of this repository, in this order:
+   - **01, then 02.** Both use the same `cache/` folder.
+   - **03, then 04.** Notebook 04 reuses the LSTM cache `cache_mw/` from notebook 03, so the LSTM results do not need to be retrained and are identical to notebook 03.
+3. Each notebook prints a runtime estimate before the experiment starts. If a run stops, rerun it; completed jobs are skipped.
+4. For a quick test (2 assets, 1 seed, small budget), change `PILOT = False` to `PILOT = True` in the Run the experiment section.
 
-## Reprodusibilitas
+## Reproducibility
 
-- Lima pengulangan (seed 0–4) untuk setiap aset.
-- Seed pelatihan tiap setelan diturunkan dari setelan itu sendiri, jadi setelan yang sama selalu menghasilkan model yang sama, dalam pencarian mana pun.
-- Pelatihan di GPU dapat memberi selisih angka yang sangat kecil antar perangkat.
-- Folder cache tidak disertakan karena ukurannya besar. Cache dibuat ulang saat notebook dijalankan.
+- Five repetitions (seeds 0–4) for each asset.
+- The training seed of each configuration is derived from the configuration itself, so the same configuration always produces the same model, in any search.
+- Training on a GPU may give very small numerical differences across devices.
+- Cache folders are not included because of their size. They are rebuilt when the notebooks are run.
